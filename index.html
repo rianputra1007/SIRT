@@ -16,6 +16,8 @@ body{display:flex;flex-direction:column}
 .st{height:env(safe-area-inset-top,0px);background:#5b5bf0;flex:none}
 .sb{height:env(safe-area-inset-bottom,0px);flex:none}
 iframe{flex:1;width:100%;border:0}
+#warn{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;padding:14px 16px;border-radius:16px;background:#1b1d3a;color:#fff;font-size:14px;line-height:1.5;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#warn a{color:#c4b5fd;font-weight:700}
 #off{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#eef0ff;color:#1b1d3a;text-align:center;padding:24px}
 #off button{padding:11px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#5b5bf0,#8b5cf6);color:#fff;font-weight:700;font-size:15px}
 </style></head>
@@ -23,17 +25,25 @@ iframe{flex:1;width:100%;border:0}
 <div class="st"></div>
 <iframe id="app" title="SiRT"></iframe>
 <div class="sb"></div>
+<div id="warn"></div>
 <div id="off"><b style="font-size:20px">Tidak ada koneksi internet</b><span>SiRT membutuhkan internet untuk menampilkan data terbaru.</span><button id="retry">Coba lagi</button></div>
 <script>
 // GANTI dengan alamat web app Apps Script Anda (Deploy > Manage deployments > Web app URL)
-var APP_URL='https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec';
+var APP_URL='https://script.google.com/macros/s/AKfycbyuPkvP7tqAZeU9-KRn7CA5M6AhC0zrP-4InpNs8PeY9bCt7-Vp4cpi6fPgixCVVJV5/exec';
 var dp=null,f=document.getElementById('app'),off=document.getElementById('off');
 f.src=APP_URL;
+var warn=document.getElementById('warn'),wt;
+function peringatan(t){warn.replaceChildren(t+' ',Object.assign(document.createElement('a'),{href:APP_URL,target:'_top',textContent:'Buka langsung'}));warn.style.display='block'}
+if(/GANTI/.test(APP_URL))peringatan('APP_URL di index.html belum diisi.');
+else if(!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec(\?.*)?$/.test(APP_URL))peringatan('APP_URL harus berakhiran /exec (bukan /dev).');
+else wt=setTimeout(function(){peringatan('SiRT belum tampil? Periksa: deploy sudah New version, Who has access = Anyone, PWA_ORIGIN sudah diisi.')},8000);
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
 addEventListener('appinstalled',function(){dp=null});
 addEventListener('message',function(e){
   var h='';try{h=new URL(e.origin).hostname}catch(x){}
-  if(!/\.googleusercontent\.com$/.test(h)||!e.data||e.data.sirt!=='install')return;
+  if(!/\.googleusercontent\.com$/.test(h)||!e.data)return;
+  if(e.data.sirt==='hello'){clearTimeout(wt);warn.style.display='none';return}
+  if(e.data.sirt!=='install')return;
   e.source.postMessage({sirt:'ack'},e.origin);
   if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
   else e.source.postMessage({sirt:'howto'},e.origin);
