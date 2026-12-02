@@ -1,55 +1,253 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>SiRT</title>
+
 <link rel="manifest" href="manifest.webmanifest">
+
 <meta name="theme-color" content="#5b5bf0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SiRT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+
 <style>
-html,body{margin:0;height:100%;background:#eef0ff;font-family:system-ui,sans-serif}
-body{display:flex;flex-direction:column}
-.st{height:env(safe-area-inset-top,0px);background:#5b5bf0;flex:none}
-.sb{height:env(safe-area-inset-bottom,0px);flex:none}
-iframe{flex:1;width:100%;border:0}
-#warn{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;padding:14px 16px;border-radius:16px;background:#1b1d3a;color:#fff;font-size:14px;line-height:1.5;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-#warn a{color:#c4b5fd;font-weight:700}
-#off{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#eef0ff;color:#1b1d3a;text-align:center;padding:24px}
-#off button{padding:11px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#5b5bf0,#8b5cf6);color:#fff;font-weight:700;font-size:15px}
-</style></head>
+html,body{
+    margin:0;
+    height:100%;
+    background:#eef0ff;
+    font-family:system-ui,sans-serif;
+}
+
+body{
+    display:flex;
+    flex-direction:column;
+}
+
+.st{
+    height:env(safe-area-inset-top,0px);
+    background:#5b5bf0;
+    flex:none;
+}
+
+.sb{
+    height:env(safe-area-inset-bottom,0px);
+    flex:none;
+}
+
+iframe{
+    flex:1;
+    width:100%;
+    border:0;
+    background:white;
+}
+
+#warn{
+    position:fixed;
+    left:12px;
+    right:12px;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    display:none;
+    padding:14px 16px;
+    border-radius:16px;
+    background:#1b1d3a;
+    color:#fff;
+    font-size:14px;
+    line-height:1.5;
+    z-index:999;
+}
+
+#warn a{
+    color:#c4b5fd;
+    font-weight:bold;
+}
+
+#off{
+    position:fixed;
+    inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    background:#eef0ff;
+    color:#1b1d3a;
+    text-align:center;
+    padding:24px;
+}
+
+#off button{
+    padding:12px 20px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,#5b5bf0,#8b5cf6);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+</style>
+</head>
+
 <body>
+
 <div class="st"></div>
-<iframe id="app" title="SiRT"></iframe>
+
+<iframe
+    id="app"
+    title="SiRT"
+    loading="eager">
+</iframe>
+
 <div class="sb"></div>
+
 <div id="warn"></div>
-<div id="off"><b style="font-size:20px">Tidak ada koneksi internet</b><span>SiRT membutuhkan internet untuk menampilkan data terbaru.</span><button id="retry">Coba lagi</button></div>
+
+<div id="off">
+    <b style="font-size:20px">
+        Tidak ada koneksi internet
+    </b>
+
+    <span>
+        SiRT membutuhkan internet untuk memuat data terbaru.
+    </span>
+
+    <button id="retry">
+        Coba Lagi
+    </button>
+</div>
+
 <script>
-// GANTI dengan alamat web app Apps Script Anda (Deploy > Manage deployments > Web app URL)
-var APP_URL='https://script.google.com/macros/s/AKfycbzI5BFwOmtVOE9ySMJhJuDUOe6cleKqQd3J--f9N1Lg_0ABH-etbakzthyqrVG9yMWR/exec';
-var dp=null,f=document.getElementById('app'),off=document.getElementById('off');
-f.src=APP_URL;
-var warn=document.getElementById('warn'),wt;
-function peringatan(t){warn.replaceChildren(t+' ',Object.assign(document.createElement('a'),{href:APP_URL,target:'_top',textContent:'Buka langsung'}));warn.style.display='block'}
-if(/GANTI/.test(APP_URL))peringatan('APP_URL di index.html belum diisi.');
-else if(!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec(\?.*)?$/.test(APP_URL))peringatan('APP_URL harus berakhiran /exec (bukan /dev).');
-else wt=setTimeout(function(){peringatan('SiRT belum tampil? Periksa: deploy sudah New version, Who has access = Anyone, PWA_ORIGIN sudah diisi.')},8000);
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
-addEventListener('appinstalled',function(){dp=null});
-addEventListener('message',function(e){
-  var h='';try{h=new URL(e.origin).hostname}catch(x){}
-  if(!/\.googleusercontent\.com$/.test(h)||!e.data)return;
-  if(e.data.sirt==='hello'){clearTimeout(wt);warn.style.display='none';return}
-  if(e.data.sirt!=='install')return;
-  e.source.postMessage({sirt:'ack'},e.origin);
-  if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
-  else e.source.postMessage({sirt:'howto'},e.origin);
+
+// URL WEB APP APPS SCRIPT
+var APP_URL =
+'https://script.google.com/macros/s/AKfycbzI5BFwOmtVOE9ySMJhJuDUOe6cleKqQd3J--f9N1Lg_0ABH-etbakzthyqrVG9yMWR/exec';
+
+var dp = null;
+
+var f = document.getElementById('app');
+var off = document.getElementById('off');
+var warn = document.getElementById('warn');
+
+function peringatan(pesan){
+
+    warn.innerHTML='';
+
+    warn.append(
+        document.createTextNode(pesan + ' ')
+    );
+
+    var a=document.createElement('a');
+
+    a.href=APP_URL;
+    a.target='_blank';
+    a.textContent='Buka Langsung';
+
+    warn.appendChild(a);
+
+    warn.style.display='block';
+}
+
+function loadApp(){
+    f.src = APP_URL;
+}
+
+if(!/^https:\/\/script\.google\.com\/.*\/exec/.test(APP_URL)){
+    peringatan('APP_URL harus menggunakan endpoint /exec');
+}else{
+    loadApp();
+}
+
+var waitTimer = setTimeout(function(){
+
+    peringatan(
+        'Aplikasi belum tampil. Cek deployment Apps Script dan izin akses.'
+    );
+
+},10000);
+
+window.addEventListener('message',function(e){
+
+    try{
+
+        var host = new URL(e.origin).hostname;
+
+        if(!host.endsWith('googleusercontent.com')){
+            return;
+        }
+
+        if(e.data && e.data.sirt==='hello'){
+
+            clearTimeout(waitTimer);
+
+            warn.style.display='none';
+
+        }
+
+    }catch(err){
+        console.error(err);
+    }
+
 });
-function cek(){off.style.display=navigator.onLine?'none':'flex'}
-addEventListener('online',function(){cek();f.src=APP_URL});addEventListener('offline',cek);cek();
-document.getElementById('retry').onclick=function(){cek();f.src=APP_URL};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+
+window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    dp=e;
+});
+
+window.addEventListener('appinstalled',function(){
+    dp=null;
+});
+
+function cekInternet(){
+
+    if(navigator.onLine){
+
+        off.style.display='none';
+
+    }else{
+
+        off.style.display='flex';
+
+    }
+
+}
+
+window.addEventListener('online',function(){
+
+    cekInternet();
+    loadApp();
+
+});
+
+window.addEventListener('offline',cekInternet);
+
+cekInternet();
+
+document.getElementById('retry')
+.addEventListener('click',function(){
+
+    cekInternet();
+    loadApp();
+
+});
+
+if('serviceWorker' in navigator){
+
+    navigator.serviceWorker
+        .register('sw.js')
+        .catch(function(err){
+            console.log('SW Error',err);
+        });
+
+}
+
+</script>
+
+</body>
+</html>
