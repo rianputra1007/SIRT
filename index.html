@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SiRT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b5bf0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SiRT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#eef0ff;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.st{height:env(safe-area-inset-top,0px);background:#5b5bf0;flex:none}
+.sb{height:env(safe-area-inset-bottom,0px);flex:none}
+iframe{flex:1;width:100%;border:0}
+#off{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#eef0ff;color:#1b1d3a;text-align:center;padding:24px}
+#off button{padding:11px 20px;border:0;border-radius:14px;background:linear-gradient(135deg,#5b5bf0,#8b5cf6);color:#fff;font-weight:700;font-size:15px}
+</style></head>
+<body>
+<div class="st"></div>
+<iframe id="app" title="SiRT"></iframe>
+<div class="sb"></div>
+<div id="off"><b style="font-size:20px">Tidak ada koneksi internet</b><span>SiRT membutuhkan internet untuk menampilkan data terbaru.</span><button id="retry">Coba lagi</button></div>
+<script>
+// GANTI dengan alamat web app Apps Script Anda (Deploy > Manage deployments > Web app URL)
+var APP_URL='https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec';
+var dp=null,f=document.getElementById('app'),off=document.getElementById('off');
+f.src=APP_URL;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+addEventListener('appinstalled',function(){dp=null});
+addEventListener('message',function(e){
+  var h='';try{h=new URL(e.origin).hostname}catch(x){}
+  if(!/\.googleusercontent\.com$/.test(h)||!e.data||e.data.sirt!=='install')return;
+  e.source.postMessage({sirt:'ack'},e.origin);
+  if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
+  else e.source.postMessage({sirt:'howto'},e.origin);
+});
+function cek(){off.style.display=navigator.onLine?'none':'flex'}
+addEventListener('online',function(){cek();f.src=APP_URL});addEventListener('offline',cek);cek();
+document.getElementById('retry').onclick=function(){cek();f.src=APP_URL};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
